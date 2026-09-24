@@ -33,7 +33,7 @@
 */
 
 Creature Player;
-Limb PlayerLimbs;
+Limb PlayerLimbs[3][3];
 
 void GameIntroduction();
 int main() {
@@ -43,6 +43,10 @@ int main() {
 }
 
 void GameIntroduction() {
+
+	srand(time(0));
+
+	//The Basic Game Introduction
 	std::cout << "Wasting Away" << std::endl;
 	std::cout << "A Game Developed by Kaelen Oran" << std::endl; String::spaceBetween();
 
@@ -50,13 +54,37 @@ void GameIntroduction() {
 	std::cout << "The world around you is harsh and toxic, with puddles of waste and ash surrounding you." << std::endl;
 	std::cout << "Even through the horrors ahead - you must evolve to become stronger. Survive the wastes and wear the limbs of your enemies." << std::endl; String::spaceBetween();
 	
+	//Creates the base Player Creature 
 	std::string playerStorage = Creature::randomizeCreatureBase();
 
-	Player.createCreature(Creature::askForPlayerName(), playerStorage, Creature::determineCreatureWeakness(15, playerStorage), Creature::determineCreatureWeakness(10, playerStorage)); String::spaceBetween();
+	Player.createCreature(Creature::askForPlayerName(), playerStorage, Creature::determineWeakness(15, playerStorage), Creature::determineWeakness(10, playerStorage)); String::spaceBetween();
 
 	std::cout << "You crawl out of your pond as nothing more than a measly " << Player.returnType() << " named " << Player.returnName() << "." << std::endl;
 	std::cout << "Your base body has " << Player.returnHealth() << " health points." << std::endl;
 	std::cout << "Your base body has " << Player.returnDamage() << " damage points." << std::endl; String::spaceBetween();
 
-	PlayerLimbs.createLimbs("Right Arm", "Crab", 20, 20);
+	int limbCounter = 0;
+	std::string creatureAppend;
+
+	for (int rows = 0; rows < 3; rows++) {
+		for (int columns = 0; columns < 3; columns++) {
+			bool randomDetermine = rand() % 2;
+
+			if (randomDetermine == true) {
+
+				std::string saveSegment = creatureLimbSegment[rand() % 7];
+
+				creatureAppend = String::Append(Player.returnType(), saveSegment);
+
+				//CURRENT BUG - Damage Points are always equal to health points
+				PlayerLimbs[rows][columns].createLimbs(creatureAppend, Creature::determineWeakness(10, saveSegment), Creature::determineWeakness(5, saveSegment));
+				std::cout << "You were birthed with a " << PlayerLimbs[rows][columns].returnName() << std::endl;
+				std::cout << "This appendage has " << PlayerLimbs[rows][columns].returnHealth() << " health points." << std::endl;
+				std::cout << "This appendage has " << PlayerLimbs[rows][columns].returnDamage() << " damage points." << std::endl; String::spaceBetween();
+			}
+			else if (randomDetermine == false) {
+				continue;
+			}
+		}
+	};
 }

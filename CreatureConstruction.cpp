@@ -20,6 +20,16 @@ const std::string creatureIdentifierList[10] = {
 			"Fat Tick"
 };
 
+const std::string creatureLimbSegment[7] = {
+	"Head",
+	"Leg",
+	"Arm",
+	"Talon",
+	"Claw",
+	"Attena",
+	"Mass"
+};
+
 class Creature {
 	protected:
 		std::string name;
@@ -66,12 +76,12 @@ class Creature {
 			return returnCreature;
 		};
 
-		static int determineCreatureWeakness(int statBase, std::string creatureBase) {
+		static int determineWeakness(int statBase, std::string creatureBase) {
 
 			srand(time(0));
 
 			int randomBase = rand() % statBase;
-			return ((String::Length(creatureBase)) + statBase);
+			return ((String::Length(creatureBase)) + randomBase);
 
 		}
 
@@ -110,14 +120,9 @@ class Limb : public Creature {
 			name = "NOLIMB";
 		}
 
-		void createLimbs(std::string setLimbName, std::string setLimbType, int setLimbHealth, int setLimbDamage) {
+		void createLimbs(std::string setLimbName, int setLimbHealth, int setLimbDamage) {
 			name = setLimbName;
-			creatureType = setLimbType;
 			health = setLimbHealth;
 			damage = setLimbDamage;
 		}
-
-		std::string returnLimb() {
-			return name;
-		};
 };

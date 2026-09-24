@@ -53,7 +53,7 @@ class String {
 		//Takes two strings - adds the newer string to the original string
 		//Returns a string
 		static std::string Append(std::string stringOriginal, std::string stringAdditive) {
-			return stringOriginal + stringAdditive;
+			return stringOriginal + " "  + stringAdditive;
 		}
 
 		//This isn't really a utility for a string this is just a utility for sentences
