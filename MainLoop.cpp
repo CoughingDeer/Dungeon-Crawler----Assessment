@@ -2,7 +2,7 @@
 
 /*
 * ASSESSMENT ONE - DUNGEON CRAWLER
-* Updated 9/23/26
+* Updated 9/25/26
 * Updated Push: 9/23/26
 * 
 * OBJECTIVE LIST:
@@ -35,21 +35,49 @@
 Creature Player;
 Limb PlayerLimbs[3][3];
 
+Limb EnemyLimbs[3][3];
+
 std::string acceptUserInput;
 
 void GameIntroduction();
-void createPlayerCreature();
+void CreatePlayerCreature();
 void GameLoop();
-void validCommand();
 void ExploreForward();
 void Battle();
+static void createFullSegments(Creature& manageCreature, Limb manageLimbs[3][3]);
+static void attackingSegmentLoop(Creature& attackingCreature, Creature& recievingCreature, Limb attackingLimbs[3][3], Limb recievingLimbs[3][3]);
+void ExitGame();
 
+/*
+* -------------------------------------------------------------------------
+* | Main Section
+* | Includes the introduction to the games setting - GameIntroduction()
+* | Includes the player creation logic - CreatePlayerCreature()
+* | Includes the core game loop - GameLoop()
+* | Includes the seperate Exploration command function - ExploreForward()
+* | Includes the Battle game loop logic - Battle()
+* | Includes the Resting mechanic logic - Rest()
+* | Includes a function that exits out of the game - ExitGame()
+* -------------------------------------------------------------------------
+*/
+
+//The main() function 
+//Does the main stuff like starting the game
+//Kinda important I guess
 int main() {
 
 	GameIntroduction();
 	return 0;
 }
 
+/*
+* -----------------------------------------------
+* | The Game Introduction
+* | Includes the beginning introduction text
+* | Creates the Players creature
+* | Then checks a command list to begin the game
+* -----------------------------------------------
+*/
 void GameIntroduction() {
 
 	std::string Accept = "y";
@@ -63,7 +91,7 @@ void GameIntroduction() {
 	std::cout << "The world around you is harsh and toxic, with puddles of waste and ash surrounding you." << std::endl;
 	std::cout << "Even through the horrors ahead - you must evolve to become stronger. Survive the wastes and wear the limbs of your enemies." << std::endl; String::spaceBetween();
 
-	createPlayerCreature();
+	CreatePlayerCreature();
 
 	std::cout << "Would you like to continue? [y/n]" << std::endl;
 
@@ -74,66 +102,80 @@ void GameIntroduction() {
 		GameLoop();
 	}
 	else if (String::equalTo(String::toLower(acceptUserInput), Refuse)) {
-		std::cout << "Exiting Game...";
-		exit(0);
+		ExitGame();
 	}
 
 }
 
-void createPlayerCreature() {
+/*
+* ----------------------------------------------------
+* | The Player Creation Logic
+* | Creates both the Player character & introductions
+* | Multidimensional Arrays >:(
+* ----------------------------------------------------
+*/
+
+void CreatePlayerCreature() {
 	srand(time(0));
 
+	//Local Variable - Contains the total amount of limbs the Player creature has
 	int limbCount = 0;
 
+	//Local Variable - Stores the randomized creature within this function instance (to avoid function repeats)
 	std::string playerStorage = Creature::randomizeCreatureBase();
+
+	//Local Variable Initialization
 	std::string creatureAppend;
 
+	/* Creates the Player Character -
+	*  Asks for the players name then sets that as the player's name
+	*  Stores the Creature Type
+	*  Calculates & stores the total amount of Health Points the Player has
+	*  Calculates & stores the total amount of Damage Points the Player has
+	*/
 	Player.createCreature(Creature::askForPlayerName(), playerStorage, Creature::determineWeakness(15, playerStorage), Creature::determineWeakness(10, playerStorage)); String::spaceBetween();
 
 	std::cout << "You crawl out of your pond as nothing more than a measly " << Player.returnType() << " named " << Player.returnName() << "." << std::endl;
 	std::cout << "Your base body has " << Player.returnHealth() << " health points." << std::endl;
 	std::cout << "Your base body has " << Player.returnDamage() << " damage points." << std::endl; String::spaceBetween();
 
-	for (int rows = 0; rows < 3; rows++) {
-		for (int columns = 0; columns < 3; columns++) {
-			bool randomDetermine = rand() % 2;
-
-			if (randomDetermine == true) {
-
-				std::string saveSegment = creatureLimbSegment[rand() % 7];
-
-				creatureAppend = String::Append(Player.returnType(), saveSegment);
-
-				//CURRENT BUG - Damage Points are always equal to health points
-				PlayerLimbs[rows][columns].createLimbs(creatureAppend, Creature::determineWeakness(10, saveSegment), Creature::determineWeakness(5, saveSegment));
-				limbCount++;
-			}
-			else if (randomDetermine == false) {
-				continue;
-			}
-		}
-	};
-
-	std::cout << "The total amount of appedages you were born with was " << limbCount << "." << std::endl; String::spaceBetween();
+	//Creates the limbs of the player
+	createFullSegments(Player, PlayerLimbs);
 }
 
+/*
+* -------------------------------------------------------
+* | The main Game Loop
+* | Holds the logic for the main loop & all smaller loops
+* | Also holds the logic for commands
+* -------------------------------------------------------
+*/
+
 void GameLoop() {
-	int winCondition = 7;
+
+	//Stores the Players kills
 	int creatureKillCount = 0;
 
+	//Game Continuation Intro
 	std::cout << "You crawl out from your shelter to face the world ahead." << std::endl;
 	std::cout << "It's terrifying - but someone little like you must evolve." << std::endl;
-	std::cout << "Evolve by collecting the limbs of SEVEN other creatures." << std::endl;
+	std::cout << "Evolve by collecting the limbs of other creatures." << std::endl;
 
-	while (creatureKillCount != winCondition) {
+	//This loop is practically infinite because this game is infinte
+	//Only stops when the game is quitted out
+
+	while (creatureKillCount != -1) {
 		std::cout << "What will you do now, " << Player.returnName() << "?" << std::endl; String::spaceBetween();
 
+		//The basic command list
 		std::cout << "Explore [e]" << std::endl;
 		std::cout << "Rest [r]" << std::endl;
 		std::cout << "Check Body [c]" << std::endl;
+		std::cout << "Quit Game [q]" << std::endl;
 
 		std::cin >> acceptUserInput; String::spaceBetween();
 
+		//Checks the players inputs to this functions command list
 		if (String::equalTo(String::toLower(acceptUserInput), "e")) {
 			ExploreForward();
 		}
@@ -143,41 +185,93 @@ void GameLoop() {
 		else if (String::equalTo(String::toLower(acceptUserInput), "c")) {
 			std::cout << "Check Body";
 		}
+		else if (String::equalTo(String::toLower(acceptUserInput), "q")) {
+			ExitGame();
+		};
 	}
 }
 
+/*
+* ------------------------------------------------------------------
+* | The Exploration Function
+* | Holds the logic for when a player chooses to explore via command
+* ------------------------------------------------------------------
+*/
 void ExploreForward() {
 	srand(time(0));
 
 	std::cout << "You explore forward..." << std::endl; String::spaceBetween();
 
+	//Randomly chooses a number between zero & one
 	int encounterChance = rand() % 2;
 
+	//If the number is one - true - starts a battle with another creature
 	if (encounterChance) {
 		std::cout << "You encountered another creature!" << std::endl; String::spaceBetween();
 		Battle();
 	}
+	//If the number is zero - false - the player finds nothing and goes back to the main game loop
 	else if (!encounterChance) {
 		std::cout << "You found nothing." << std::endl; String::spaceBetween();
 	}
 }
 
+/*
+* -------------------------------------------------------------------------------
+* | The Battle Function
+* | Runs the logic for creating a random creature and the battle loop
+* | The player & the random creature fights with their limbs until someone loses
+* | If the player wins, they get to take a random limb
+* -------------------------------------------------------------------------------
+*/
+
 void Battle() {
+	//Local Variable Initialization
 	std::string creatureBase = Creature::randomizeCreatureBase();
+	std::string creatureAppend;
+
+	int limbCounter = 0;;
+
 	int baseHealth = 15;
 	int baseDamage = 10;
 
+	//POINTERS!!!!!!!!!!
+	//Points to the creature class to create a new enemy creature instead of creating one - saves us from having to save space permanently for temporary enemies
+	//Deletes at the end of battle & creates a new temporary enemy everytime this function is ran
 	Creature* newEnemy = new Creature;
-	Limb* newEnemyLimbs = new Limb;
 
-	newEnemy->createCreature("ENEMY", creatureBase, Creature::determineWeakness(baseHealth, creatureBase), Creature::determineWeakness(baseDamage, creatureBase));
+	//Honestly I didn't know pointing to a Class Method from a Class Pointer created that little arrow pointer, thats pretty cool
+	newEnemy->createCreature("Enemy", creatureBase, Creature::determineWeakness(baseHealth, creatureBase), Creature::determineWeakness(baseDamage, creatureBase));
 	 
 	std::cout << "The creature is a " << newEnemy->returnType() << "." << std::endl;
 	std::cout << "They have a total of " << newEnemy->returnHealth() << " hit points. With a total of " << newEnemy->returnDamage() << " damage points." << std::endl;
+
+	//Creates the limbs of the enemy
+	createFullSegments(*newEnemy, EnemyLimbs);
+
+	std::cout << "Easy pickings." << std::endl; String::spaceBetween();
+
+	while (!(newEnemy->returnHealth() < 0)) {
+		std::cout << "How will you defend yourself, " << Player.returnName() << "?" << std::endl;
+
+		std::cout << "Attack [a]" << std::endl;
+		std::cout << "Defend [d]" << std::endl;
+
+		std::cin >> acceptUserInput;
+
+		if (String::equalTo(String::toLower(acceptUserInput), "a")) {
+			attackingSegmentLoop(Player, *newEnemy, PlayerLimbs, EnemyLimbs);
+		}
+		else if (String::equalTo(String::toLower(acceptUserInput), "d")) {
+			std::cout << "Defend";
+		}
+	}
 }
 
-void validCommand() {
-	std::cout << "Not a valid command." << std::endl;
+
+void ExitGame() {
+	std::cout << "Exiting Game...";
+	exit(0);
 }
 
 
