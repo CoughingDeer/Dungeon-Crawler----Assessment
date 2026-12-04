@@ -32,6 +32,8 @@
 * The player can chop off a limb as long as it has a head
 */
 
+//Temporary place of commands - also testing out smart pointers
+
 Creature Player;
 Limb PlayerLimbs[3][3];
 
@@ -47,6 +49,15 @@ void Battle();
 static void createFullSegments(Creature& manageCreature, Limb manageLimbs[3][3]);
 static void attackingSegmentLoop(Creature& attackingCreature, Creature& recievingCreature, Limb attackingLimbs[3][3], Limb recievingLimbs[3][3]);
 void ExitGame();
+
+std::unique_ptr<std::string> AcceptCommand = std::make_unique<std::string>("y");
+std::unique_ptr<std::string> RefuseCommand = std::make_unique<std::string>("n");
+std::unique_ptr<std::string> ExploreCommand = std::make_unique<std::string>("e");
+std::unique_ptr<std::string> RestCommand = std::make_unique<std::string>("r");
+std::unique_ptr<std::string> CheckCommand = std::make_unique<std::string>("c");
+std::unique_ptr<std::string> QuitCommand = std::make_unique<std::string>("q");
+std::unique_ptr<std::string> AttackCommand = std::make_unique<std::string>("a");
+std::unique_ptr<std::string> DefendCommand = std::make_unique<std::string>("d");
 
 /*
 * -------------------------------------------------------------------------
@@ -66,6 +77,7 @@ void ExitGame();
 //Kinda important I guess
 int main() {
 
+
 	GameIntroduction();
 	return 0;
 }
@@ -80,9 +92,6 @@ int main() {
 */
 void GameIntroduction() {
 
-	std::string Accept = "y";
-	std::string Refuse = "n";
-
 	//The Basic Game Introduction
 	std::cout << "Wasting Away" << std::endl;
 	std::cout << "A Game Developed by Kaelen Oran" << std::endl; String::spaceBetween();
@@ -93,15 +102,15 @@ void GameIntroduction() {
 
 	CreatePlayerCreature();
 
-	std::cout << "Would you like to continue? [y/n]" << std::endl;
+	std::cout << "Would you like to continue? [y/n]" << std::endl; String::spaceBetween();
 
 	std::cin >> acceptUserInput; String::spaceBetween();
 
-	if (String::equalTo(String::toLower(acceptUserInput), Accept)) {
+	if (String::equalTo(String::toLower(acceptUserInput), *AcceptCommand)) {
 		std::cout << "May the wastes ahead have mercy upon you." << std::endl; String::spaceBetween();
 		GameLoop();
 	}
-	else if (String::equalTo(String::toLower(acceptUserInput), Refuse)) {
+	else if (String::equalTo(String::toLower(acceptUserInput), *RefuseCommand)) {
 		ExitGame();
 	}
 
@@ -159,7 +168,7 @@ void GameLoop() {
 	//Game Continuation Intro
 	std::cout << "You crawl out from your shelter to face the world ahead." << std::endl;
 	std::cout << "It's terrifying - but someone little like you must evolve." << std::endl;
-	std::cout << "Evolve by collecting the limbs of other creatures." << std::endl;
+	std::cout << "Evolve by collecting the limbs of other creatures." << std::endl; String::spaceBetween();
 
 	//This loop is practically infinite because this game is infinte
 	//Only stops when the game is quitted out
@@ -171,21 +180,21 @@ void GameLoop() {
 		std::cout << "Explore [e]" << std::endl;
 		std::cout << "Rest [r]" << std::endl;
 		std::cout << "Check Body [c]" << std::endl;
-		std::cout << "Quit Game [q]" << std::endl;
+		std::cout << "Quit Game [q]" << std::endl; String::spaceBetween();
 
 		std::cin >> acceptUserInput; String::spaceBetween();
 
 		//Checks the players inputs to this functions command list
-		if (String::equalTo(String::toLower(acceptUserInput), "e")) {
+		if (String::equalTo(String::toLower(acceptUserInput), *ExploreCommand)) {
 			ExploreForward();
 		}
-		else if (String::equalTo(String::toLower(acceptUserInput), "r")) {
+		else if (String::equalTo(String::toLower(acceptUserInput), *RestCommand)) {
 			std::cout << "Rest";
 		}
-		else if (String::equalTo(String::toLower(acceptUserInput), "c")) {
+		else if (String::equalTo(String::toLower(acceptUserInput), *CheckCommand)) {
 			std::cout << "Check Body";
 		}
-		else if (String::equalTo(String::toLower(acceptUserInput), "q")) {
+		else if (String::equalTo(String::toLower(acceptUserInput), *QuitCommand)) {
 			ExitGame();
 		};
 	}
@@ -238,6 +247,7 @@ void Battle() {
 	//POINTERS!!!!!!!!!!
 	//Points to the creature class to create a new enemy creature instead of creating one - saves us from having to save space permanently for temporary enemies
 	//Deletes at the end of battle & creates a new temporary enemy everytime this function is ran
+
 	Creature* newEnemy = new Creature;
 
 	//Honestly I didn't know pointing to a Class Method from a Class Pointer created that little arrow pointer, thats pretty cool
@@ -255,14 +265,14 @@ void Battle() {
 		std::cout << "How will you defend yourself, " << Player.returnName() << "?" << std::endl;
 
 		std::cout << "Attack [a]" << std::endl;
-		std::cout << "Defend [d]" << std::endl;
+		std::cout << "Defend [d]" << std::endl; String::spaceBetween();
 
-		std::cin >> acceptUserInput;
+		std::cin >> acceptUserInput; String::spaceBetween();
 
-		if (String::equalTo(String::toLower(acceptUserInput), "a")) {
+		if (String::equalTo(String::toLower(acceptUserInput), *AttackCommand)) {
 			attackingSegmentLoop(Player, *newEnemy, PlayerLimbs, EnemyLimbs);
 		}
-		else if (String::equalTo(String::toLower(acceptUserInput), "d")) {
+		else if (String::equalTo(String::toLower(acceptUserInput), *DefendCommand)) {
 			std::cout << "Defend";
 		}
 	}

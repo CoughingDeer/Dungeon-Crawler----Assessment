@@ -202,7 +202,7 @@ static void attackingSegmentLoop(Creature& attackingCreature, Creature& recievin
 					std::cout << attackingCreature.returnName() << " attacks the " << recievingLimbs[rows][columns].returnName() << " with their " << attackingLimbs[rows][columns].returnName() << "!" << std::endl;
 					std::cout << "The " << attackingLimbs[rows][columns].returnName() << " deals a whopping " << attackingLimbs[rows][columns].returnDamage() << " hit points!" << std::endl; String::spaceBetween();
 
-					recievingLimbs[rows][columns].takeDamage(recievingLimbs[rows][columns].returnHealth(), attackingLimbs[rows][columns].returnDamage());
+					recievingLimbs[rows][columns].takeDamage(recievingLimbs[rows][columns].returnHealth(), attackingLimbs[rows][columns].returnDamage()); String::spaceBetween();
 
 					if (recievingLimbs[rows][columns].returnHealth() <= 0) {
 						std::cout << "You've ripped off the " << recievingLimbs[rows][columns].returnName(); String::spaceBetween();

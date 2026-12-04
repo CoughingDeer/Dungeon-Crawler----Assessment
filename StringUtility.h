@@ -8,6 +8,8 @@
 
 #include <Windows.h>
 
+#include <memory>
+
 /*
 * ---------------------------------------------------------------------------------
 * |	The String Utility Class File
